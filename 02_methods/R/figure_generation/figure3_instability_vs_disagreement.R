@@ -111,7 +111,7 @@ p_left <- ggplot(dt, aes(x = instability_score, y = discordance)) +
     "text",
     x = x_display_max * 0.05,
     y = y_display_max * 0.95,
-    label = "Masked genes cluster in\nhigh-instability, high-conflict regions",
+    label = "Masked genes cluster in\nhigh-instability, high-P regions",
     hjust = 0,
     vjust = 1,
     color = "#B22222",
@@ -126,9 +126,9 @@ p_left <- ggplot(dt, aes(x = instability_score, y = discordance)) +
   ) +
 
   labs(
-    title = "Instability captures subgroup conflict",
+    title = "Instability and pooling discrepancy",
     x = "Instability score",
-    y = "Directional disagreement (discordance)"
+    y = "Pooling discrepancy (P)"
   ) +
 
   base_theme
@@ -146,9 +146,9 @@ p_right <- ggplot(tier_dt, aes(x = tier, y = discordance)) +
   ) +
 
   labs(
-    title = "High instability tiers show\n stronger directional conflict",
+    title = "High instability tiers show\ngreater pooling discrepancy",
     x = NULL,
-    y = "discordance"
+    y = "Pooling discrepancy (P)"
   ) +
 
   theme_bw(base_size = 12) +

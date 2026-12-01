@@ -92,3 +92,75 @@ historical_bootstrap_audit/
 ```
 
 This material is provenance/audit support and is not part of the current master manuscript runner.
+
+## GAM Contrast Reconstruction and Gene-Universe Sensitivity
+
+These reviewer-specific validations establish the provenance of the GAM
+time-course coefficients and test the effect of the observed-versus-bootstrap
+gene-universe discrepancy. They do not modify the frozen core analysis.
+
+### Independent GAM contrast reconstruction
+
+Run from the repository root:
+
+    python 02_methods/R/reviewer_validation/05_gam_contrast_reconstruction.py
+
+Repository inputs:
+
+- `01_data/processed/vst_counts_filtered.tsv`
+- `01_data/metadata/Simplified_Metadata_Table.core.csv`
+- `01_data/precomputed/gamma/gamma_timepoint_effects.tsv`
+
+The repository uses condition `gam` and block `gam_pool`; the historical
+contrast table uses condition `gamma`. All 27 GAM sample assignments
+were independently verified against historical metadata.
+
+The reconstruction uses three 00h controls and three treatment samples
+at each of eight timepoints. It applies the historical contrast-specific
+finite, positive-variance eligibility rule and computes treatment-minus-control
+coefficients.
+
+Validation results:
+
+- All 120,474 frozen GAM coefficients reproduced within 1e-10.
+- Maximum absolute coefficient error: 8.271161533457416e-15.
+- Observed GAM genes: 15,175.
+- Complete eight-timepoint profiles: 14,952.
+- Incomplete profiles: 223.
+- Twelve VST genes absent from all observed GAM contrasts.
+
+This independent reconstruction validates gene eligibility and coefficients.
+It does not rerun limma empirical-Bayes inference or reproduce moderated
+statistics and adjusted P-values.
+
+### GAM gene-universe sensitivity
+
+Run from the repository root:
+
+    Rscript 02_methods/R/reviewer_validation/04_gam_gene_universe_sensitivity.R
+
+Outputs:
+
+    04_results/reviewer_validation/gam_gene_universe_sensitivity/
+
+The paired B=500 analysis compares the original 15,187-gene GAM bootstrap
+universe against the 15,175-gene observed GAM universe using identical
+biological-sample resampling draws.
+
+Original bootstrap mean masked fraction: 0.03514664; SD: 0.006816116.
+Restricted bootstrap mean masked fraction: 0.03519012; SD: 0.006826762.
+Mean paired fraction difference: 4.347675e-05.
+
+The original bootstrap was reproduced with maximum numerical error
+5.107026e-15. The original Figure 4 uncertainty estimate is retained.
+
+The bootstrap does not rerun historical limma contrasts or reproduce
+contrast-specific eligibility separately within each replicate.
+
+### Scientific result lock
+
+See `R2_GAM_GENE_UNIVERSE_RESULT_LOCK.md` for the detailed provenance,
+limitations, permitted claims, prohibited claims, and SHA256 checksums.
+
+Scientific validation: PASS.
+Manuscript integration and reviewer-response documentation: PENDING.

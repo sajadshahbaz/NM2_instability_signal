@@ -29,8 +29,10 @@ if (length(missing_cols) > 0) {
 }
 
 # Detect subgroup columns robustly
-cand_short <- c("delta_1", "delta_short", "short_delta", "logFC_short", "delta_A")
-cand_long  <- c("delta_2", "delta_long", "long_delta", "logFC_long", "delta_B")
+# UV core pipeline: subgroup_1 = long, subgroup_2 = short.
+# Therefore delta_1 = long and delta_2 = short.
+cand_short <- c("delta_2", "delta_short", "short_delta", "logFC_short", "delta_B")
+cand_long  <- c("delta_1", "delta_long", "long_delta", "logFC_long", "delta_A")
 
 short_col <- cand_short[cand_short %in% names(dt)][1]
 long_col  <- cand_long[cand_long %in% names(dt)][1]
@@ -123,6 +125,8 @@ p <- ggplot(plot_dt, aes(x = group, y = effect, group = gene)) +
     plot.subtitle = element_text(size = 11),
     axis.title = element_text(face = "bold"),
     strip.text = element_text(size = 11),
+    axis.text.x = element_text(size = 9),
+    panel.spacing.x = grid::unit(1.0, "cm"),
     panel.grid.minor = element_blank(),
     panel.grid.major = element_line(color = "grey92", linewidth = 0.3),
     legend.position = "none",
