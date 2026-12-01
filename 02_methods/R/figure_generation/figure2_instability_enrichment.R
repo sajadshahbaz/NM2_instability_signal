@@ -232,11 +232,17 @@ for (sim in seq_len(n_sim)) {
   sg_sum <- merge(pooled_sg, strat_sg, by = "gene")
   sg_sum <- merge(sg_sum, truth, by = "gene")
 
+  # Subgroup instability: D + P, consistent with the core pipeline.
+  # Equal subgroup sizes and a shared control imply P ~ 0 here.
   sg_sum[, `:=`(
     delta_pool = pooled_logFC,
-    instability_score = abs(delta_1 - delta_2) *
-      (1 + fifelse(sign(delta_1) != sign(delta_2) & delta_1 != 0 & delta_2 != 0, 1, 0))
+    delta_strat = 0.5 * delta_1 + 0.5 * delta_2
   )]
+  sg_sum[, `:=`(
+    hetero_gap = abs(delta_1 - delta_2),
+    discordance = abs(delta_pool - delta_strat)
+  )]
+  sg_sum[, instability_score := hetero_gap + discordance]
 
   sg_frac <- panel_flag_fraction(copy(sg_sum))
   sg_frac[, source := "subgroup"]
@@ -261,8 +267,11 @@ for (sim in seq_len(n_sim)) {
   tc_frac[, source := "timecourse"]
 
   # ---------------- combine within simulation ----------------
-  # coherent and null exist in both structures; average them within simulation
-  # opposing exists only in subgroup; phase only in timecourse
+  # Use each structured scenario only in its intended simulation.
+  # Null and coherent controls are averaged across both structures.
+  sg_frac <- sg_frac[scenario %in% c("null", "coherent", "opposing")]
+  tc_frac <- tc_frac[scenario %in% c("null", "coherent", "phase")]
+
   sim_dt <- rbindlist(list(sg_frac, tc_frac), use.names = TRUE, fill = TRUE)
   sim_dt <- sim_dt[, .(
     fraction_masked = mean(fraction_masked, na.rm = TRUE)
@@ -313,18 +322,18 @@ p <- ggplot(summary_dt, aes(x = scenario, y = mean_fraction)) +
     fontface = "bold"
   ) +
   labs(
-    title = "Instability highlights regimes where pooled analysis fails",
+    title = "Instability reveals structured responses masked by pooling",
     x = NULL,
     y = "Fraction of genes with low-to-moderate pooled effect\nand high instability"
   ) +
   theme_bw(base_size = 22) +
   theme(
-    plot.title = element_text(face = "bold", size = 28, hjust = 0.5),
+    plot.title = element_text(face = "bold", size = 24, hjust = 0.5, margin = margin(b = 8)),
     axis.title.y = element_text(size = 22),
     axis.text.x = element_text(size = 18),
     axis.text.y = element_text(size = 18),
     panel.grid = element_blank(),
-    plot.margin = margin(12, 20, 12, 12)
+    plot.margin = margin(24, 20, 12, 12)
   ) +
   coord_cartesian(
     ylim = c(
