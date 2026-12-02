@@ -12,6 +12,33 @@ Outputs are stored under:
 04_results/reviewer_validation/
 ```
 
+## Reproduction Commands and Environment Scope
+
+Run from the repository root with the required R/Python packages installed:
+
+```bash
+export NM2_ROOT="$PWD"
+Rscript 02_methods/R/reviewer_validation/01_formal_interaction_validation.R
+Rscript 02_methods/R/reviewer_validation/02_independent_enrichment_validation.R
+Rscript 02_methods/R/reviewer_validation/03_subgroup_sample_size_sensitivity.R
+Rscript 02_methods/R/reviewer_validation/04_gam_gene_universe_sensitivity.R
+python3 02_methods/R/reviewer_validation/05_gam_contrast_reconstruction.py
+```
+
+Run 01 before 02 because enrichment consumes formal-interaction outputs. R dependencies include data.table and limma; Python requires numpy and pandas. Script 03 also requires sha256sum and NM2_ROOT; script 04 requires NM2_ROOT.
+
+These commands reproduce supplied revision-specific validations, not the entire historical analysis environment. The GAM Python script reconstructs contrast eligibility and coefficients, not historical limma empirical-Bayes inference or adjusted P-values. Historical GAM provenance and Figure 6 simulation procedures are documented separately under historical_gam_provenance/README.md and historical_simulations/README.md. Historical software versions must not be conflated with the current reconstruction environment.
+
+### Corrected Figure 2 synthetic validation
+
+From the repository root, with `NM2_ROOT` set as above:
+
+```bash
+Rscript 02_methods/R/figure_generation/figure2_instability_enrichment.R
+```
+
+Requires R packages `data.table`, `ggplot2`, and `limma`. The script uses random seed 123, 100 simulation iterations, and writes results under `04_results/figure2c/`. This is the corrected Figure 2 analysis and must be distinguished from the historical Figure 6 simulation generator.
+
 ## Formal Interaction Validation
 
 Script:
