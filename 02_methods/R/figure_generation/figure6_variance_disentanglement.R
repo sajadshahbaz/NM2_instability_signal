@@ -29,86 +29,51 @@ if (length(missing) > 0) {
   stop("Missing columns: ", paste(missing, collapse = ", "))
 }
 
-# keep only the core scenarios for the variance-disentanglement proof
-dt_main <- copy(dt)[scenario %in% c("coherent", "opposing", "phase")]
 
-# aggregate across duplicated rows if present (e.g. subgroup/timecourse or noise strata)
-dt_main <- dt_main[, .(
-  median_instability = median(median_instability, na.rm = TRUE),
-  median_var_proxy = median(median_var_proxy, na.rm = TRUE),
-  median_abs_delta_pool = median(median_abs_delta_pool, na.rm = TRUE)
-), by = scenario]
+# R3: descriptive visualization of historical simulation summaries.
+# Preserve structure and noise; do not aggregate across designs.
+dt_main <- copy(dt)[
+  scenario %in% c("coherent", "opposing", "phase")
+]
+dt_main[, scenario := factor(
+  scenario, levels = c("coherent", "opposing", "phase")
+)]
+dt_main[, structure := factor(
+  structure, levels = c("subgroup", "timecourse"),
+  labels = c("Subgroup", "Time-course")
+)]
 
-dt_main[, scenario := factor(scenario, levels = c("coherent", "opposing", "phase"))]
-
-# ----------------------------
-# Panel A — instability by scenario
-# ----------------------------
-p1 <- ggplot(dt_main, aes(x = scenario, y = median_instability, fill = scenario)) +
-  geom_col(width = 0.62, show.legend = FALSE) +
-  theme_minimal(base_size = 12) +
-  theme(
-    plot.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
-  ) +
-  labs(
-    title = "Instability rises under opposing internal structure",
-    x = "Scenario",
-    y = "Median instability"
+final_plot <- ggplot(
+  dt_main,
+  aes(
+    x = median_var_proxy,
+    y = median_instability,
+    color = scenario,
+    shape = noise
   )
-
-# ----------------------------
-# Panel B — variance vs instability
-# ----------------------------
-p2 <- ggplot(dt_main, aes(
-  x = median_var_proxy,
-  y = median_instability,
-  color = scenario,
-  label = scenario
-)) +
-  geom_point(size = 3, show.legend = FALSE) +
-  geom_text(nudge_y = 0.15, size = 2.6, show.legend = FALSE) +
+) +
+  geom_point(size = 3) +
+  facet_wrap(~structure, scales = "free") +
   theme_minimal(base_size = 12) +
-  theme(
-    plot.title = element_text(face = "bold"),
-    panel.grid.minor = element_blank()
-  ) +
+  theme(panel.grid.minor = element_blank()) +
   labs(
-    title = "Instability is not explained by variance alone",
+    title = "Historical instability and variance proxy across synthetic designs",
     x = "Median variance proxy",
-    y = "Median instability"
+    y = "Median historical instability score",
+    color = "Scenario",
+    shape = "Noise"
   )
-
-final_plot <- plot_grid(
-  p1, p2,
-  ncol = 2,
-  rel_widths = c(1.05, 1.0)
-)
-
-try(
-try(
-    ggsave(
-      file.path(out_dir, "Figure6_variance_disentanglement_FINAL.png"),
-      final_plot,
-      width = 10,
-      height = 4.6,
-      dpi = 300
-    )
-,
-  silent = TRUE
-)
-,
-  silent = TRUE
-)
 
 ggsave(
-  file.path(out_dir, "Figure6_variance_disentanglement_FINAL.pdf"),
-  final_plot,
-  width = 10,
-  height = 4.6
+  file.path(out_dir, "Figure6_R3_descriptive.pdf"),
+  final_plot, width = 9, height = 4.5
 )
 
-fwrite(dt_main, file.path(out_dir, "figure6_source_table.tsv"), sep = "\t")
+fwrite(
+  dt_main,
+  file.path(out_dir, "figure6_R3_source_table.tsv"),
+  sep = "\t"
+)
 
 cat("Figure 6 FINAL generated:\n", out_dir, "\n\n")
 print(dt_main)

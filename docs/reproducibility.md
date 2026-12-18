@@ -145,3 +145,37 @@ A repository state should be described as fully reproducibility-tested only afte
 6. final Git diff/status review.
 
 Until those checks have been completed on the release candidate, documentation should describe the workflow and prerequisites without claiming a final successful release run.
+
+## R3 Reviewer Corrections and Reproduction
+
+R3 builds on the frozen R2 release (`v1.2.1`) and addresses three reviewer concerns:
+
+- **Figure 4:** LT is a computationally pseudo-partitioned reference, not a biologically validated homogeneous control.
+- **Figure 6:** Historical instability scores are compared descriptively with variance proxies. The figure does not establish variance-independent information in the proposed D+P score.
+- **Table S2:** UV gene effects are corrected against the locked Figure 3d source.
+
+No new biological simulations were introduced for R3.
+
+### R3 regeneration
+
+From the repository root:
+
+```bash
+bash run_r3_regeneration.sh
+```
+
+This regenerates Figures 4 and 6 and exports their canonical 300-dpi TIFF files.
+
+### R3 verification
+
+Run `bash run_r3_verification.sh` to verify the Figure 4 and Figure 6 TIFF/PDF pixel comparisons, Table S2 numerical values, and manuscript output inventory.
+
+### Complete manuscript reproduction
+
+Prepare the external NCBI reference, then run `bash run_smoke.sh`, `bash run_all.sh`, `bash 02_methods/R/figure_generation/assemble_figure2_composite.sh`, and `bash run_r3_regeneration.sh`.
+
+The smoke test and R3 artifact checks alone do not establish complete clean-checkout reproducibility.
+
+### Release provenance
+
+The frozen R2 release is `v1.2.1`. The R3 GitHub tag and version-specific Zenodo DOI must be recorded after publication.

@@ -59,7 +59,7 @@ objs[["UV"]]  <- read_table_generic("UV",  "uv_pool_vs_strat_all.tsv", "real")
 objs[["DES"]] <- read_table_generic("DES", "des_pool_vs_strat_all.tsv", "real")
 objs[["GAM"]] <- read_table_generic("GAM", "gam_pool_vs_strat_all.tsv", "real")
 
-# Homogeneous null control
+# Computationally pseudo-partitioned LT reference
 if (tables_available("lt_null_control_all.tsv")) {
   objs[["LT"]] <- read_table_generic("LT", "lt_null_control_all.tsv", "null")
 }
@@ -165,9 +165,9 @@ masked_summary[, condition := factor(condition_chr, levels=present_levels)]
 masked_summary[, condition_chr := NULL]
 setorder(masked_summary, condition)
 
-fwrite(tail_summary,   file.path(outdir, "figure4_tail_summary.tsv"), sep = "\t")
-fwrite(metric_summary, file.path(outdir, "figure4_metric_summary.tsv"), sep = "\t")
-fwrite(masked_summary, file.path(outdir, "figure4_masked_summary.tsv"), sep = "\t")
+fwrite(tail_summary,   file.path(outdir, "figure4_tail_summary_R3.tsv"), sep = "\t")
+fwrite(metric_summary, file.path(outdir, "figure4_metric_summary_R3.tsv"), sep = "\t")
+fwrite(masked_summary, file.path(outdir, "figure4_masked_summary_R3.tsv"), sep = "\t")
 
 real_fill <- "#D9D9D9"
 null_fill <- "#F4F4F4"
@@ -193,14 +193,14 @@ p4a <- ggplot(all_dt, aes(x = condition, y = instability_score)) +
   ) +
   scale_fill_manual(
     values = c(real = real_fill, null = null_fill),
-    labels = c(real = "Structured heterogeneity", null = "Homogeneous null")
+    labels = c(real = "Observed conditions", null = "Pseudo-partitioned LT reference")
   ) +
   labs(title = "a. Instability distribution", x = NULL, y = "Instability score") +
   annotate(
     "text",
     x = 4,
     y = max(all_dt$instability_score, na.rm = TRUE) * 0.88,
-    label = "Homogeneous data \u2192 low instability",
+    label = "LT: computational reference",
     size = 3.5, hjust = 1, vjust= -1.5, color = "grey20"
   ) +
   base_theme
@@ -216,7 +216,7 @@ p4b <- ggplot(tail_long, aes(x = condition, y = fraction, group = tail)) +
     "text",
     x = 3,
     y = max(tail_long$fraction, na.rm = TRUE) * 1.03,
-    label = "Structured conditions enrich instability tail",
+    label = "Tail occupancy varies by condition",
     size = 3.3, hjust = 0.5, vjust = 0.1, color = "grey20"
   ) +
   base_theme
@@ -232,7 +232,7 @@ p4c <- ggplot(metric_long, aes(x = condition, y = value, group = metric)) +
     "text",
     x = 2.2,
     y = max(metric_long$value, na.rm = TRUE) * 0.95,
-    label = "Instability arises from distinct structural drivers",
+    label = "Instability components vary across conditions",
     size = 3.3, hjust = 0.1, vjust = -2, color = "grey20"
   ) +
   base_theme
@@ -259,14 +259,14 @@ p4d <- ggplot(masked_summary, aes(x = condition, y = masked_frac, group = 1)) +
     "text",
     x = 3,
     y = max(masked_summary$masked_frac, na.rm = TRUE) * 1.03,
-    label = "Masked signals are enriched in structured conditions",
+    label = "Masked fractions vary by condition",
     size = 3.3, hjust = 0.6, vjust = -0.1, color = "grey20"
   ) +
   base_theme
 
 title_grob <- ggdraw() +
   draw_label(
-    "Instability separates structured heterogeneity from homogeneous data",
+    "Instability profiles across observed conditions and LT reference",
     fontface = "bold",
     size = 15,
     hjust = 0.5,
@@ -275,7 +275,7 @@ title_grob <- ggdraw() +
 
 subtitle_grob <- ggdraw() +
   draw_label(
-    "UV: conflict | DES: magnitude divergence | GAM: temporal | LT: null",
+    "UV, DES, GAM: observed conditions | LT: computationally pseudo-partitioned reference",
     size = 11,
     hjust = 0.5,
     x = 0.5
@@ -293,21 +293,8 @@ final_plot <- plot_grid(
   rel_heights = c(0.07, 0.05, 1.0)
 )
 
-try(
-try(
-    ggsave(
-      file.path(outdir, "figure4_mixed_real_and_control_conditions_LOCKED.png"),
-      final_plot, width = 14.0, height = 9.4, dpi = 400
-    )
-,
-  silent = TRUE
-)
-,
-  silent = TRUE
-)
-
 ggsave(
-  file.path(outdir, "figure4_mixed_real_and_control_conditions_LOCKED.pdf"),
+  file.path(outdir, "Figure4_R3_corrected.pdf"),
   final_plot, width = 14.0, height = 9.4, device = "pdf"
 )
 
