@@ -1,44 +1,51 @@
-# Figure 6: synthetic input and reproduction
+# Figure 6: historical input and regeneration
 
-## Figure reconstruction
+The final submission retains original Figure 6B, with Figure 6A removed.
+The three historical coordinates, panel scales, colors and scenario labels
+are unchanged. Only the title and axis labels are revised. The original
+two-panel PDF and three-point source table remain frozen in
+`01_data/precomputed/figure6/`; the design-separated R3 rendering
+(`Figure6_R3_descriptive.pdf`) and its source table remain historical.
 
-The plotting script:
+To regenerate the submitted panel only, from the repository root:
 
-`02_methods/R/figure_generation/figure6_variance_disentanglement.R`
+```bash
+export NM2_ROOT="$PWD"
+python3 02_methods/R/figure_generation/generate_figure6_minimal.py \
+  --root "$PWD" --output-dir 04_results/figure6_variance_disentanglement_FINAL
+```
 
-reads the bundled input table:
+The Python plotting port requires Matplotlib, Pillow and Poppler's pdftoppm.
+Install the two Python dependencies, if absent, using
+`python3 -m pip install matplotlib Pillow` in the same environment used by
+the plotting command.
+It independently recomputes all three median-of-medians coordinates from
+the four scenario-level summaries (two designs × two noise levels) and
+checks them exactly against the frozen, hash-checked aggregate table.
+It regenerates only the single-panel scatterplot, without using or editing
+an existing figure or rerunning the simulation. The R entry point used
+by the master runner invokes this same plotting script.
 
-`05_supplementary/instability_vs_variance/synthetic_benchmarks/synthetic_scenario_summary.tsv`
-
-Set `NM2_ROOT` to the repository root before running the plotting script.
-
-Figure 6 can therefore be reconstructed directly from the supplied
-precomputed summary table. It does not require rerunning the simulation.
-
-## Reproduction of the underlying simulation
-
-The historical generating script is supplied at:
-
-`02_methods/R/historical_simulations/10_synthetic_instability_validation_v2_historical.R`
-
-It writes its generated summary to:
-
-`04_results/synthetic_validation_v2/tables/synthetic_scenario_summary.tsv`
-
-See `02_methods/R/historical_simulations/README.md` for the simulation
-parameters, execution instructions and numerical verification.
-
-The historical generator reproduced all 16 rows and 64 numerical summary
-values of the bundled Figure 6 input table within absolute tolerance 1e-4.
+The underlying historical summaries are provided in
+`05_supplementary/instability_vs_variance/synthetic_benchmarks/synthetic_scenario_summary.tsv`.
+The historical generator remains available in
+`02_methods/R/historical_simulations/10_synthetic_instability_validation_v2_historical.R`.
+See the historical simulation README for its version and prior numerical
+verification. Reproduction of the underlying historical simulation is
+separate from regeneration of the submitted panel.
 
 ## Scope and limitations
 
-The historical simulation uses multiplicative instability formulations,
-which differ from the manuscript-defined D + P formulation used for the
-revised Figure 2 analysis. These procedures must not be conflated.
+The historical subgroup score doubles effect divergence for opposing signs.
+The variance proxy in Figure 6 is the sample variance of partition-specific
+effect estimates, not the empirical VST expression-variance proxy used for
+the real datasets. In the balanced two-subgroup simulation with shared
+controls, P = 0, the proposed subgroup D+P score reduces to D, and the
+effect-estimate variance is D²/2. The proposed score is fully determined by
+that variance measure under these assumptions.
 
-Figure 6 is an optional synthetic benchmark and is not executed by
-`run_nm2_pipeline.R`.
-
-Reconstruction from a supplied summary table and reproduction of the
-underlying simulation are separate workflows.
+The historical three points are medians of scenario medians across designs
+and noise levels, including zero-imposed-effect labels in the nonmatching
+design. They are descriptive records only. Neither this aggregation nor
+the separately archived design-specific display establishes that the
+proposed score provides information beyond variance.

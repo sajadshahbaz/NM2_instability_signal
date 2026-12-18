@@ -151,7 +151,7 @@ Until those checks have been completed on the release candidate, documentation s
 R3 builds on the frozen R2 release (`v1.2.1`) and addresses three reviewer concerns:
 
 - **Figure 4:** LT is a computationally pseudo-partitioned reference, not a biologically validated homogeneous control.
-- **Figure 6:** Historical instability scores are compared descriptively with variance proxies. The figure does not establish variance-independent information in the proposed D+P score.
+- **Figure 6:** The final submission regenerates the original panel B with the same three aggregate points, removes panel A, and corrects the descriptive title and axes. The historical effect-estimate variance is distinct from the real-data VST expression-variance proxy. The aggregation cannot establish variance-independent information in the proposed D+P score. The earlier design-separated R3 rendering remains archived for provenance.
 - **Table S2:** UV gene effects are corrected against the locked Figure 3d source.
 
 No new biological simulations were introduced for R3.
@@ -164,7 +164,7 @@ From the repository root:
 bash run_r3_regeneration.sh
 ```
 
-This regenerates Figures 4 and 6 and exports their canonical 300-dpi TIFF files.
+This regenerates Figure 4 and regenerates the original Figure 6B directly from the frozen historical synthetic scenario summaries (requiring Python with Matplotlib and Pillow, and Poppler pdftoppm), then exports their canonical 300-dpi TIFF files. For a Figure 6-only correction, run the regeneration command in the Figure 6 README; no other analytical outputs need to be rerun.
 
 ### R3 verification
 
@@ -178,4 +178,4 @@ The smoke test and R3 artifact checks alone do not establish complete clean-chec
 
 ### Release provenance
 
-The frozen R2 release is `v1.2.1`. The R3 GitHub tag and version-specific Zenodo DOI must be recorded after publication.
+The frozen R2 release is `v1.2.1`. The archived R3 base is v1.3.0 (commit db0c216; https://doi.org/10.5281/zenodo.25364639). The Figure 6-only follow-up preserves all analytical results; the archive version history is available through https://doi.org/10.5281/zenodo.21110169. A full workflow rerun is not claimed for this plotting-only follow-up.

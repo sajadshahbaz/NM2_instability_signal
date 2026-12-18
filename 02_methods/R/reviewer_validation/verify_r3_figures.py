@@ -4,6 +4,7 @@
 from pathlib import Path
 import subprocess
 import tempfile
+from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -15,7 +16,7 @@ FIGURES = [
     ),
     (
         "Figure 6",
-        ROOT / "04_results/figure6_variance_disentanglement_FINAL/Figure6_R3_descriptive.pdf",
+        ROOT / "04_results/figure6_variance_disentanglement_FINAL/Figure6_R3_minimal.pdf",
         ROOT / "03_figures/main/Fig6_variance_disentanglement.tiff",
     ),
 ]
@@ -26,6 +27,17 @@ with tempfile.TemporaryDirectory() as temp:
         assert canonical.is_file(), f"Missing TIFF: {canonical}"
 
         prefix = Path(temp) / label.replace(" ", "_")
+
+        if label == "Figure 6":
+            subprocess.run(
+                ["pdftoppm", "-f", "1", "-singlefile", "-r", "300", "-png",
+                 str(pdf), str(prefix)], check=True,
+            )
+            with Image.open(canonical) as tif, Image.open(prefix.with_suffix(".png")) as png:
+                assert tif.size == png.size
+                assert ImageChops.difference(tif.convert("RGB"), png.convert("RGB")).getbbox() is None
+            print(f"PASS: {label} canonical TIFF matches R3 PDF")
+            continue
 
         subprocess.run(
             [
